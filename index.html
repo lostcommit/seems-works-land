@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Seems Works — VPN для тех, кого уже заебало. Работает, блять." />
+  <meta property="og:title" content="Seems Works VPN" />
+  <meta property="og:description" content="VPN для тех, кого уже заебало. Нажал → поехало." />
+  <meta property="og:type" content="website" />
+  <title>Seems Works — VPN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050705;
+      --bg-2: #0a100a;
+      --panel: rgba(7, 15, 8, 0.86);
+      --panel-2: rgba(12, 31, 14, 0.72);
+      --green: #7CFF00;
+      --green-2: #35D300;
+      --green-dark: #123f12;
+      --white: #f1f5e8;
+      --muted: #a9b39e;
+      --line: rgba(124, 255, 0, 0.34);
+      --danger: #fbffef;
+      --shadow: 0 0 42px rgba(124, 255, 0, 0.18);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--white);
+      background:
+        radial-gradient(circle at 15% 12%, rgba(124,255,0,.18), transparent 26%),
+        radial-gradient(circle at 90% 8%, rgba(53,211,0,.13), transparent 22%),
+        radial-gradient(circle at 55% 80%, rgba(124,255,0,.10), transparent 34%),
+        linear-gradient(180deg, #030403 0%, #071007 45%, #020302 100%);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::before {
+      opacity: .28;
+      background-image:
+        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle at center, black 0, transparent 80%);
+    }
+
+    body::after {
+      opacity: .16;
+      background:
+        repeating-linear-gradient(0deg, transparent 0 4px, rgba(255,255,255,.08) 5px),
+        radial-gradient(circle at 30% 30%, transparent 0 20%, rgba(255,255,255,.08) 21%, transparent 23%);
+      mix-blend-mode: screen;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 0;
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      font-family: "Russo One", Inter, sans-serif;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      color: #071007;
+      background: var(--green);
+      border: 2px solid rgba(255,255,255,.35);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      transform: rotate(-5deg);
+      font-weight: 900;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    .nav-links a:hover { color: var(--green); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 54px;
+      padding: 0 22px;
+      border-radius: 999px;
+      border: 2px solid rgba(124,255,0,.62);
+      background: var(--green);
+      color: #081008;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      box-shadow: 0 0 0 5px rgba(124,255,0,.09), 0 24px 60px rgba(124,255,0,.2);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .btn:hover { transform: translateY(-2px) rotate(-1deg); box-shadow: 0 0 0 8px rgba(124,255,0,.12), 0 34px 70px rgba(124,255,0,.28); }
+    .btn.secondary { background: transparent; color: var(--green); box-shadow: none; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.04fr .96fr;
+      gap: 32px;
+      align-items: center;
+      min-height: 720px;
+      padding: 36px 0 86px;
+    }
+
+    .sticker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--green);
+      color: #071007;
+      font-family: "Russo One", Inter, sans-serif;
+      text-transform: uppercase;
+      transform: rotate(-2deg);
+      box-shadow: 8px 8px 0 rgba(0,0,0,.45);
+      clip-path: polygon(3% 0,100% 8%,97% 100%,0 88%);
+    }
+
+    h1 {
+      margin: 28px 0 16px;
+      font-family: "Russo One", Inter, sans-serif;
+      font-size: clamp(64px, 11vw, 148px);
+      line-height: .82;
+      letter-spacing: -.06em;
+      text-transform: uppercase;
+      text-shadow: 0 3px 0 #000, 0 0 45px rgba(124,255,0,.2);
+    }
+
+    h1 span {
+      color: var(--green);
+      display: block;
+      filter: drop-shadow(0 0 18px rgba(124,255,0,.28));
+    }
+
+    .lead {
+      max-width: 680px;
+      margin: 0 0 28px;
+      font-size: clamp(23px, 3.1vw, 40px);
+      line-height: 1.08;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -.04em;
+    }
+
+    .lead mark, .green {
+      background: transparent;
+      color: var(--green);
+    }
+
+    .sublead {
+      max-width: 620px;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.6;
+      margin-bottom: 34px;
+    }
+
+    .cta-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+
+    .hero-card {
+      position: relative;
+      min-height: 560px;
+      border: 2px solid var(--line);
+      border-radius: 34px;
+      background:
+        linear-gradient(135deg, rgba(124,255,0,.10), transparent 38%),
+        linear-gradient(180deg, rgba(255,255,255,.04), transparent),
+        var(--panel);
+      box-shadow: var(--shadow), inset 0 0 0 1px rgba(255,255,255,.05);
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "РАБОТАЕТ, БЛЯТЬ";
+      position: absolute;
+      top: 36px;
+      right: -28px;
+      padding: 10px 22px;
+      background: var(--green);
+      color: #071007;
+      font-family: "Russo One";
+      font-size: 20px;
+      transform: rotate(10deg);
+      box-shadow: 7px 7px 0 #000;
+      z-index: 3;
+    }
+
+    .vpn-shield {
+      position: absolute;
+      top: 72px;
+      left: 46px;
+      width: 142px;
+      height: 168px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      font-family: "Russo One";
+      color: var(--green);
+      border: 3px solid var(--green);
+      border-radius: 34px 34px 58px 58px;
+      box-shadow: inset 0 0 28px rgba(124,255,0,.12), 0 0 30px rgba(124,255,0,.22);
+    }
+
+    .vpn-shield b { display: block; font-size: 36px; }
+    .vpn-shield small { color: var(--white); font-size: 26px; }
+
+    .frog {
+      position: absolute;
+      right: 36px;
+      bottom: 42px;
+      width: 330px;
+      height: 420px;
+      filter: drop-shadow(0 24px 40px rgba(0,0,0,.58));
+    }
+
+    .head {
+      position: absolute;
+      left: 38px;
+      top: 32px;
+      width: 250px;
+      height: 205px;
+      background: #4caf2e;
+      border: 4px solid #0c1609;
+      border-radius: 48% 48% 42% 42%;
+      box-shadow: inset -18px -24px 0 rgba(0,0,0,.15);
+    }
+
+    .eye {
+      position: absolute;
+      top: 48px;
+      width: 76px;
+      height: 58px;
+      background: #d8f1bd;
+      border: 4px solid #071007;
+      border-radius: 50%;
+    }
+    .eye.left { left: 30px; }
+    .eye.right { right: 30px; }
+    .eye::after {
+      content: "";
+      position: absolute;
+      left: 20px;
+      top: 24px;
+      width: 34px;
+      height: 10px;
+      background: #071007;
+      border-radius: 999px;
+    }
+
+    .mouth {
+      position: absolute;
+      left: 54px;
+      top: 126px;
+      width: 142px;
+      height: 30px;
+      border-bottom: 8px solid #12210d;
+      border-radius: 50%;
+      transform: rotate(-3deg);
+    }
+
+    .smoke {
+      position: absolute;
+      left: 26px;
+      top: 118px;
+      color: rgba(255,255,255,.55);
+      font-size: 54px;
+      transform: rotate(-28deg);
+    }
+
+    .body {
+      position: absolute;
+      left: 54px;
+      top: 206px;
+      width: 220px;
+      height: 190px;
+      background: #102916;
+      border: 4px solid #071007;
+      border-radius: 70px 70px 34px 34px;
+      box-shadow: inset 0 0 0 999px rgba(124,255,0,.04);
+    }
+
+    .body::before {
+      content: "SW";
+      position: absolute;
+      left: 72px;
+      top: 46px;
+      color: var(--green);
+      font-family: "Russo One";
+      font-size: 42px;
+    }
+
+    .laptop {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 330px;
+      height: 132px;
+      background: #0b0e0b;
+      border: 3px solid var(--green);
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      color: var(--green);
+      font-family: "Russo One";
+      font-size: 38px;
+      box-shadow: 0 0 26px rgba(124,255,0,.18);
+    }
+
+    .middle-finger {
+      position: absolute;
+      right: 22px;
+      top: 226px;
+      width: 58px;
+      height: 94px;
+      color: var(--green);
+      font-size: 70px;
+      transform: rotate(11deg);
+      z-index: 4;
+    }
+
+    .tag-cloud {
+      position: absolute;
+      left: 38px;
+      bottom: 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 5;
+    }
+
+    .tag {
+      width: max-content;
+      padding: 8px 12px;
+      color: var(--green);
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.72);
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    section { padding: 84px 0; }
+
+    .section-title {
+      margin: 0 0 28px;
+      font-family: "Russo One";
+      font-size: clamp(38px, 6vw, 78px);
+      line-height: .9;
+      letter-spacing: -.05em;
+      text-transform: uppercase;
+    }
+
+    .section-title .slash { color: var(--green); }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      position: relative;
+      padding: 28px;
+      min-height: 220px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(145deg, rgba(124,255,0,.09), transparent 45%),
+        var(--panel);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.035);
+      overflow: hidden;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: auto -30px -36px auto;
+      width: 150px;
+      height: 150px;
+      background: radial-gradient(circle, rgba(124,255,0,.22), transparent 68%);
+      transform: rotate(20deg);
+    }
+
+    .icon {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 22px;
+      border-radius: 18px;
+      background: rgba(124,255,0,.12);
+      border: 1px solid var(--line);
+      color: var(--green);
+      font-size: 26px;
+    }
+
+    .card h3 {
+      margin: 0 0 12px;
+      font-size: 24px;
+      line-height: 1;
+      text-transform: uppercase;
+      letter-spacing: -.04em;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 16px;
+    }
+
+    .strip {
+      padding: 36px;
+      border-radius: 28px;
+      border: 2px solid rgba(124,255,0,.48);
+      background:
+        linear-gradient(90deg, rgba(124,255,0,.18), transparent 60%),
+        rgba(0,0,0,.66);
+      box-shadow: var(--shadow);
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      counter-reset: steps;
+    }
+
+    .step {
+      padding: 22px;
+      border: 1px dashed rgba(124,255,0,.45);
+      border-radius: 20px;
+      background: rgba(0,0,0,.42);
+      counter-increment: steps;
+    }
+
+    .step::before {
+      content: counter(steps);
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      margin-bottom: 18px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #071007;
+      font-weight: 900;
+    }
+
+    .step b { display: block; margin-bottom: 8px; text-transform: uppercase; }
+    .step span { color: var(--muted); font-size: 14px; line-height: 1.45; }
+
+    .faq {
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    details {
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.48);
+      border-radius: 18px;
+      padding: 0;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    summary {
+      cursor: pointer;
+      padding: 20px 22px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    details p {
+      margin: 0;
+      padding: 0 22px 22px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .final-cta {
+      text-align: center;
+      padding: 90px 32px;
+      margin: 46px 0 80px;
+      border: 2px solid var(--line);
+      border-radius: 36px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(124,255,0,.22), transparent 40%),
+        rgba(0,0,0,.72);
+      box-shadow: var(--shadow);
+    }
+
+    .final-cta h2 {
+      max-width: 880px;
+      margin: 0 auto 22px;
+      font-family: "Russo One";
+      font-size: clamp(44px, 7vw, 92px);
+      line-height: .9;
+      letter-spacing: -.06em;
+      text-transform: uppercase;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 34px 0 54px;
+      color: var(--muted);
+      border-top: 1px solid rgba(124,255,0,.18);
+      font-size: 14px;
+    }
+
+    .noise-word {
+      position: absolute;
+      color: rgba(124,255,0,.08);
+      font-family: "Russo One";
+      font-size: 120px;
+      text-transform: uppercase;
+      pointer-events: none;
+      user-select: none;
+    }
+    .word-1 { top: 900px; right: -70px; transform: rotate(8deg); }
+    .word-2 { top: 1680px; left: -110px; transform: rotate(-8deg); }
+
+    @media (max-width: 900px) {
+      .nav { align-items: flex-start; gap: 18px; }
+      .nav-links { display: none; }
+      .hero { grid-template-columns: 1fr; min-height: auto; padding-top: 20px; }
+      .hero-card { min-height: 530px; }
+      .grid-3, .steps, .faq { grid-template-columns: 1fr; }
+      .footer { flex-direction: column; }
+      .frog { right: 22px; transform: scale(.88); transform-origin: bottom right; }
+    }
+
+    @media (max-width: 520px) {
+      .page { width: min(100% - 22px, 1180px); }
+      .hero-card::before { right: -46px; font-size: 15px; }
+      .vpn-shield { transform: scale(.78); transform-origin: top left; }
+      .frog { right: -22px; transform: scale(.72); }
+      .hero-card { min-height: 480px; }
+      .cta-row .btn { width: 100%; }
+      .strip { padding: 22px; }
+      .card { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="noise-word word-1">VPN</div>
+  <div class="noise-word word-2">SW</div>
+
+  <main class="page">
+    <nav class="nav" aria-label="Главная навигация">
+      <a class="brand" href="#top" aria-label="Seems Works">
+        <span class="brand-mark">SW</span>
+        <span>Seems Works</span>
+      </a>
+      <div class="nav-links">
+        <a href="#pain">Болит?</a>
+        <a href="#works">Как работает</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <a class="btn" href="https://t.me/seemsworks" target="_blank" rel="noopener">В Telegram</a>
+    </nav>
+
+    <header id="top" class="hero">
+      <div>
+        <div class="sticker">☠ Добро пожаловать</div>
+        <h1>Seems <span>Works</span></h1>
+        <p class="lead">VPN для тех, кого уже <mark>заебало</mark>.</p>
+        <p class="sublead">Сайты не грузятся, сервисы отваливаются, очередной «супер VPN» умер и делает вид, что так и надо? Мы сделали свой. Интернет как должно быть.</p>
+        <div class="cta-row">
+          <a class="btn" href="https://t.me/seemsworks" target="_blank" rel="noopener">Получить доступ</a>
+          <a class="btn secondary" href="#works">Нажал → поехало</a>
+        </div>
+      </div>
+
+      <div class="hero-card" aria-label="Seems Works VPN mascot">
+        <div class="vpn-shield"><div><b>VPN</b><small>🔒</small></div></div>
+        <div class="tag-cloud">
+          <span class="tag">Ютуб</span>
+          <span class="tag">Телега</span>
+          <span class="tag">Блекджек</span>
+          <span class="tag">И соседи</span>
+        </div>
+        <div class="frog" aria-hidden="true">
+          <div class="head">
+            <div class="eye left"></div>
+            <div class="eye right"></div>
+            <div class="mouth"></div>
+            <div class="smoke">〰</div>
+          </div>
+          <div class="body"></div>
+          <div class="middle-finger">☝</div>
+          <div class="laptop">VPN 🔒</div>
+        </div>
+      </div>
+    </header>
+
+    <section id="pain">
+      <h2 class="section-title">Если интернет <span class="slash">опять</span> решил умереть</h2>
+      <div class="grid-3">
+        <article class="card">
+          <div class="icon">⟳</div>
+          <h3>Сайты не грузятся?</h3>
+          <p>Крутилка крутится, жизнь проходит, ты взрослеешь, страница всё ещё белая.</p>
+        </article>
+        <article class="card">
+          <div class="icon">⛓</div>
+          <h3>Сервисы отваливаются?</h3>
+          <p>YouTube, Telegram, рабочие штуки — всё живёт своей больной жизнью.</p>
+        </article>
+        <article class="card">
+          <div class="icon">☊</div>
+          <h3>Поддержка как обычно?</h3>
+          <p>«Пошёл нахуй, однажды починим» — не сервис, а жанр современного искусства.</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <div class="strip">
+        <h2 class="section-title">Мы сделали <span class="slash">свой</span></h2>
+        <div class="grid-3">
+          <article class="card">
+            <div class="icon">⚡</div>
+            <h3>Работает стабильно</h3>
+            <p>Не обещаем магию. Обещаем, что оно просто должно работать. И, кажется, работает.</p>
+          </article>
+          <article class="card">
+            <div class="icon">🚀</div>
+            <h3>Подключается быстро</h3>
+            <p>Без шаманства, плясок и инструкции на сорок семь скриншотов.</p>
+          </article>
+          <article class="card">
+            <div class="icon">⚙</div>
+            <h3>Без херни</h3>
+            <p>Вся инфа, доступ и помощь — в Telegram. Открыл канал, разобрался, поехало.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="works">
+      <h2 class="section-title">Нажал <span class="slash">→</span> поехало</h2>
+      <div class="steps">
+        <div class="step"><b>Заходишь в канал</b><span>Там вся актуальная инфа, доступы и новости.</span></div>
+        <div class="step"><b>Выбираешь вариант</b><span>Тарифы и детали — внутри Telegram, без лендинговой лапши.</span></div>
+        <div class="step"><b>Получаешь доступ</b><span>Ссылка, инструкции, помощь — всё там же.</span></div>
+        <div class="step"><b>Сидишь нормально</b><span>Ютуб, телега, нормальный интернет. Ещё один день без цензуры.</span></div>
+      </div>
+    </section>
+
+    <section id="faq" class="faq">
+      <div>
+        <h2 class="section-title">Вопросы <span class="slash">без</span> буллшита</h2>
+        <p class="sublead">Если что-то сломалось — не делаем вид, что тебя не существует. Пишешь, разбираемся.</p>
+      </div>
+      <div>
+        <details open>
+          <summary>На чём работает?</summary>
+          <p>На нормальной VPN-инфраструктуре. Конкретика, доступы и инструкции — в канале.</p>
+        </details>
+        <details>
+          <summary>Есть тарифы?</summary>
+          <p>Да, но на сайте их пока не показываем. Вся актуальная информация — в Telegram.</p>
+        </details>
+        <details>
+          <summary>Если не подключается?</summary>
+          <p>Пишешь в поддержку / канал. Помощь есть, если вдруг что-то сломалось.</p>
+        </details>
+        <details>
+          <summary>Это для кого?</summary>
+          <p>Для тех, кому нужен нормальный интернет без получасовой настройки и корпоративной улыбки.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="final-cta">
+      <h2>Короче, если хочешь норм интернет — <span class="green">ты по адресу.</span></h2>
+      <p class="sublead" style="margin-left:auto;margin-right:auto">Если нет — ну ты понял.</p>
+      <a class="btn" href="https://t.me/seemsworks" target="_blank" rel="noopener">@seemsworks</a>
+    </section>
+
+    <footer class="footer">
+      <span>© Seems Works. Интернет как должно быть.</span>
+      <span>Доступ · обновления · помощь, если вдруг что-то сломалось</span>
+    </footer>
+  </main>
+</body>
+</html>
